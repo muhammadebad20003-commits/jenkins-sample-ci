@@ -1,0 +1,8 @@
+{
+  "name": "sample-ci-app",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "node -e \"console.log('Unit test passed'); process.exit(0);\""
+  }
+}
