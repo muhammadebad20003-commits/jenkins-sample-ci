@@ -16,21 +16,37 @@ pipeline {
 
         stage('Build Pipeline') {
             steps {
-                sh 'node -v && npm -v'
-                sh 'npm install'
+                sh '''
+                    docker run --rm \
+                      -v "$PWD":/app \
+                      -w /app \
+                      node:20-alpine \
+                      sh -c "node -v && npm -v && npm install"
+                '''
             }
         }
 
         stage('Automation Testing') {
             steps {
-                sh 'npm test'
+                sh '''
+                    docker run --rm \
+                      -v "$PWD":/app \
+                      -w /app \
+                      node:20-alpine \
+                      npm test
+                '''
             }
         }
 
         stage('Quality Check') {
             steps {
-                sh 'node --check index.js'
-                sh 'test -f Dockerfile'
+                sh '''
+                    docker run --rm \
+                      -v "$PWD":/app \
+                      -w /app \
+                      node:20-alpine \
+                      sh -c "node --check index.js && test -f Dockerfile"
+                '''
             }
         }
 
