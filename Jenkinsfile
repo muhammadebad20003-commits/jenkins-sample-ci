@@ -10,7 +10,7 @@ pipeline {
         stage('Commit / Checkout Git Code') {
             steps {
                 checkout scm
-                sh 'git log -1 --stat'
+                sh 'git log -1 --stat && ls -la'
             }
         }
 
@@ -18,8 +18,8 @@ pipeline {
             steps {
                 sh '''
                     docker run --rm \
-                      -v "$PWD":/app \
-                      -w /app \
+                      -v jenkins_home:/var/jenkins_home \
+                      -w "${WORKSPACE}" \
                       node:20-alpine \
                       sh -c "node -v && npm -v && npm install"
                 '''
@@ -30,8 +30,8 @@ pipeline {
             steps {
                 sh '''
                     docker run --rm \
-                      -v "$PWD":/app \
-                      -w /app \
+                      -v jenkins_home:/var/jenkins_home \
+                      -w "${WORKSPACE}" \
                       node:20-alpine \
                       npm test
                 '''
@@ -42,8 +42,8 @@ pipeline {
             steps {
                 sh '''
                     docker run --rm \
-                      -v "$PWD":/app \
-                      -w /app \
+                      -v jenkins_home:/var/jenkins_home \
+                      -w "${WORKSPACE}" \
                       node:20-alpine \
                       sh -c "node --check index.js && test -f Dockerfile"
                 '''
